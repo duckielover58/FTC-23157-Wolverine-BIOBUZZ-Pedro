@@ -33,6 +33,14 @@ public class NectarTurret {
     }
 
     public void TrackBlue(double robotX, double robotY, double robotHeading) {
+        if (robotY > 72.0) {
+            blueX = blue2X;
+            blueY = blue2Y;
+        } else {
+            blueX = blue1X;
+            blueY = blue1Y;
+        }
+
         double targetAngle = Math.toDegrees(Math.atan2(blueX - robotY, blueY - robotX));
         double turretRelRobo = robotHeading + (nectarTurret.getPosition() * degreesPerTick);
 
@@ -48,6 +56,14 @@ public class NectarTurret {
     }
 
     public void TrackRed(double robotX, double robotY, double robotHeading) {
+        if (robotY > 72.0) {
+            redX = red2X;
+            redY = red2Y;
+        } else {
+            redX = red1X;
+            redY = red1Y;
+        }
+
         double targetAngle = Math.toDegrees(Math.atan2(redX - robotY, redY - robotX));
         double turretRelRobo = robotHeading + (nectarTurret.getPosition() * degreesPerTick);
 
