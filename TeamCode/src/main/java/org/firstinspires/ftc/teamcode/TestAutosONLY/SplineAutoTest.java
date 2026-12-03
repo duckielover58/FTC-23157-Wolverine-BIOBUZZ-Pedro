@@ -1,5 +1,6 @@
-package org.firstinspires.ftc.teamcode.Auto;
+package org.firstinspires.ftc.teamcode.TestAutosONLY;
 
+import com.pedropathing.api.Paths;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.pedropathing.follower.Follower;
@@ -12,43 +13,46 @@ import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.pedropathing.ivy.Command;
-import com.pedropathing.ivy.Scheduler;
+
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.groups.Groups.sequential;
-import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-@Autonomous
-public class TestAuto extends OpMode {
-    private Follower follower;
 
+@Autonomous
+public class SplineAutoTest extends OpMode {
+    private Follower follower;
     //Poses
     private final PoseFactory p = PoseFactory.degrees();
-    private final Pose startPose = p.of(24,24,0);
-    private final Pose park = p.of(48,48,90);
-    private final Pose controlPose = p.of(36,60,45);
-    private final Pose scorePose = p.of(32,32,90);
-    private final Pose park2 = p.of(72,48,90);
 
-    //paths
-    private Path park() {
-        return line(scorePose, park).linear(scorePose, park);
+    //First Curve Pose
+    private final Pose startPose = p.of(72,72,90);
+    private final Pose cp1 = p.of(80,88,180);
+    private final Pose circleCurve1 = p.of(100,72,270);
+
+    //Second Curve Pose
+    private final Pose cp2 = p.of(80,56,0);
+    private final Pose circleCurve2 = p.of(72,72,90);
+
+    //Circle Path
+    private Path circleCW() {
+        Path circleCW1 = curve(startPose, cp1, circleCurve1).linear(startPose, circleCurve1);
+        Path circleCW2 = curve(circleCurve1, cp2, circleCurve2).linear(circleCurve1, circleCurve2);
+
+        return Paths.path(circleCW1, circleCW2);
     }
-    private Path curvePark() {
-        return curve(startPose, controlPose, park).linear(startPose, park);
-    }
-    private Path startToScore() {
-        return line(startPose, scorePose).linear(startPose, scorePose);
-    }
-    private Path park2(){
-        return line(scorePose, park2).linear(scorePose, park2);
+
+    private Path circleCCW() {
+        Path circleCCW1 = curve(startPose, cp2, circleCurve1).linear(startPose, circleCurve2);
+        Path circleCCW2 = curve(circleCurve1,cp1,circleCurve2).linear(circleCurve2,circleCurve1);
+
+        return Paths.path(circleCCW1,circleCCW2);
     }
 
     private Command autoRoutine() {
         return sequential(
-                follow(follower, startToScore()),
-                follow(follower, park())
+                follow(follower, circleCW()),
+                follow(follower, circleCCW())
         );
     }
-
     @Override
     public void init() {
         Scheduler.reset();
@@ -56,12 +60,10 @@ public class TestAuto extends OpMode {
         follower.setPose(startPose);
         follower.update();
     }
-
     @Override
     public void start() {
         schedule(autoRoutine());
     }
-
     @Override
     public void loop() {
         follower.update();
