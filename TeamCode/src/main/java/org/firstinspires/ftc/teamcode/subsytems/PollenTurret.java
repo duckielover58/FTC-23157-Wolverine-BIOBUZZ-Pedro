@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsytems;
 
 import static com.pedropathing.ivy.commands.Commands.instant;
+import static org.firstinspires.ftc.teamcode.subsytems.globalConstants.*;
 
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -9,40 +10,29 @@ import com.qualcomm.robotcore.hardware.Servo;
 public class PollenTurret {
 
     private final Servo pollenTurret;
-    double ticks = 415;
-    double degreesPerTick = 360.0;
-    double ticksPerDegree = 1.0/degreesPerTick;
-    double blue1X = 84.0;
-    double blue1Y = 55.0;
-    double blue2X = 84.0;
-    double blue2Y = 84.0;
-    double red1X = 57.0;
-    double red1Y = 57.0;
-    double red2X = 57.0;
-    double red2Y = 88.0;
 
-    double blueX = blue1X;
-    double blueY = blue1Y;
-    double redX = red1X;
-    double redY = red1Y;
+    double blueX = BLUE_1_X;
+    double blueY = BLUE_1_Y;
+    double redX = RED_1_X;
+    double redY = RED_1_Y;
 
     public PollenTurret (HardwareMap hardwareMap) {pollenTurret = hardwareMap.get(Servo.class, "pollenTurret");}
 
     public void targetPosition(double targetAngle) {
-        pollenTurret.setPosition((targetAngle * ticksPerDegree));
+        pollenTurret.setPosition((targetAngle * TURRET_TICKS_PER_DEGREE));
     }
 
     public void TrackBlue(double robotX, double robotY, double robotHeading) {
         if (robotY > 72.0) {
-            blueX = blue2X;
-            blueY = blue2Y;
+            blueX = BLUE_2_X;
+            blueY = BLUE_2_Y;
         } else {
-            blueX = blue1X;
-            blueY = blue1Y;
+            blueX = BLUE_1_X;
+            blueY = BLUE_1_Y;
         }
 
         double targetAngle = Math.toDegrees(Math.atan2(blueX - robotY, blueY - robotX));
-        double turretRelRobo = robotHeading + (pollenTurret.getPosition() * degreesPerTick);
+        double turretRelRobo = robotHeading + (pollenTurret.getPosition() * TURRET_DEGREES_PER_TICK);
 
         double approachAngle = -(turretRelRobo - targetAngle);
 
@@ -57,15 +47,15 @@ public class PollenTurret {
 
     public void TrackRed(double robotX, double robotY, double robotHeading) {
         if (robotY > 72.0) {
-            redX = red2X;
-            redY = red2Y;
+            redX = RED_2_X;
+            redY = RED_2_Y;
         } else {
-            redX = red1X;
-            redY = red1Y;
+            redX = RED_1_X;
+            redY = RED_1_Y;
         }
 
         double targetAngle = Math.toDegrees(Math.atan2(redX - robotY, redY - robotX));
-        double turretRelRobo = robotHeading + (pollenTurret.getPosition() * degreesPerTick);
+        double turretRelRobo = robotHeading + (pollenTurret.getPosition() * TURRET_DEGREES_PER_TICK);
 
         double approachAngle = -(turretRelRobo - targetAngle);
 
@@ -79,13 +69,13 @@ public class PollenTurret {
     }
 
     public void SwitchBlue() {
-        blueX = blue2X;
-        blueY = blue2Y;
+        blueX = BLUE_2_X;
+        blueY = BLUE_2_Y;
     }
 
     public void SwitchRed() {
-        redX = red2X;
-        redY = red2Y;
+        redX = RED_2_X;
+        redY = RED_2_Y;
     }
 
     // Command taking fixed coordinates when built
@@ -104,6 +94,4 @@ public class PollenTurret {
     public Command switchRed() {
         return instant(this::SwitchRed);
     }
-
-
 }

@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsytems;
 
 import static com.pedropathing.ivy.commands.Commands.instant;
+import static org.firstinspires.ftc.teamcode.subsytems.globalConstants.*;
 
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -10,30 +11,12 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 public class NectarFlywheel {
 
     public final DcMotorEx flywheel;
-    double kP = 0.0008;
-    double kF = 0.006;
-    double target = 740;
+    double target = FLYWHEEL_DEFAULT_TARGET;
 
-    double blue1X = 84.0;
-    double blue1Y = 55.0;
-    double blue2X = 84.0;
-    double blue2Y = 84.0;
-    double red1X = 57.0;
-    double red1Y = 57.0;
-    double red2X = 57.0;
-    double red2Y = 88.0;
-
-    double blueX = blue1X;
-    double blueY = blue1Y;
-    double redX = red1X;
-    double redY = red1Y;
-
-    double vertTarget = 1.5;
-    double launchHeight = .393;
-    double time = 0.48;
-
-    double wheelDiameterMeters = 0.072; // 72mm Rhino wheel
-    double ticksPerRev = 28.0; // encoder ticks per rev (default 1:1 motor)
+    double blueX = BLUE_1_X;
+    double blueY = BLUE_1_Y;
+    double redX = RED_1_X;
+    double redY = RED_1_Y;
 
     public NectarFlywheel(HardwareMap hardwareMap) {
         flywheel = hardwareMap.get(DcMotorEx.class, "Nectar Flywheel");
@@ -42,55 +25,55 @@ public class NectarFlywheel {
 
     public void adjustTargetSpeedBlue(double robotX, double robotY) {
         if (robotY > 72.0) {
-            blueX = blue2X;
-            blueY = blue2Y;
+            blueX = BLUE_2_X;
+            blueY = BLUE_2_Y;
         } else {
-            blueX = blue1X;
-            blueY = blue1Y;
+            blueX = BLUE_1_X;
+            blueY = BLUE_1_Y;
         }
 
         double distInches = Math.hypot(blueX - robotX, blueY - robotY);
         double distMeters = distInches * 0.0254;
 
-        double horizontalVel = distMeters / time;
-        double verticalVel = Math.sqrt(2.0 * 9.81 * (vertTarget - launchHeight));
+        double horizontalVel = distMeters / TIME;
+        double verticalVel = Math.sqrt(2.0 * 9.81 * (VERT_TARGET - LAUNCH_HEIGHT));
 
         double vBall = Math.hypot(horizontalVel, verticalVel);
         double vWheel = 2.0 * vBall; // single flywheel launcher with low-friction copper tape hood
 
-        double wheelRps = vWheel / (Math.PI * wheelDiameterMeters);
-        target = wheelRps * ticksPerRev;
+        double wheelRps = vWheel / (Math.PI * WHEEL_DIAMETER_METERS);
+        target = wheelRps * TICKS_PER_REV;
     }
 
     public void adjustTargetSpeedRed(double robotX, double robotY) {
         if (robotY > 72.0) {
-            redX = red2X;
-            redY = red2Y;
+            redX = RED_2_X;
+            redY = RED_2_Y;
         } else {
-            redX = red1X;
-            redY = red1Y;
+            redX = RED_1_X;
+            redY = RED_1_Y;
         }
 
         double distInches = Math.hypot(redX - robotX, redY - robotY);
         double distMeters = distInches * 0.0254;
 
-        double horizontalVel = distMeters / time;
-        double verticalVel = Math.sqrt(2.0 * 9.81 * (vertTarget - launchHeight));
+        double horizontalVel = distMeters / TIME;
+        double verticalVel = Math.sqrt(2.0 * 9.81 * (VERT_TARGET - LAUNCH_HEIGHT));
 
         double vBall = Math.hypot(horizontalVel, verticalVel);
         double vWheel = 2.0 * vBall;
 
-        double wheelRps = vWheel / (Math.PI * wheelDiameterMeters);
-        target = wheelRps * ticksPerRev;
+        double wheelRps = vWheel / (Math.PI * WHEEL_DIAMETER_METERS);
+        target = wheelRps * TICKS_PER_REV;
     }
 
     public void Spin() {
         double currentVelocity = flywheel.getVelocity();
         double error = target - currentVelocity;
 
-        double ff = kF * target;
+        double ff = FLYWHEEL_KF * target;
 
-        double output = ff + (kP * error);
+        double output = ff + (FLYWHEEL_KP * error);
 
         output = Math.max(0.0, Math.min(1.0, output));
 
@@ -111,6 +94,16 @@ public class NectarFlywheel {
         flywheel.setPower(0);
     }
 
+    public void SwitchBlue() {
+        blueX = BLUE_2_X;
+        blueY = BLUE_2_Y;
+    }
+
+    public void SwitchRed() {
+        redX = RED_2_X;
+        redY = RED_2_Y;
+    }
+
     public Command spin() {
         return instant(this::Spin);
     }
@@ -125,5 +118,13 @@ public class NectarFlywheel {
 
     public Command stopSpin() {
         return instant(this::StopSpin);
+    }
+
+    public Command switchBlue() {
+        return instant(this::SwitchBlue);
+    }
+
+    public Command switchRed() {
+        return instant(this::SwitchRed);
     }
 }
