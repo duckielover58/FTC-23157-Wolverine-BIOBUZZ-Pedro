@@ -46,6 +46,7 @@ public class NectarFlywheel {
     }
 
     public void adjustTargetSpeedRed(double robotX, double robotY) {
+
         if (robotY > 72.0) {
             redX = RED_2_X;
             redY = RED_2_Y;
@@ -65,6 +66,7 @@ public class NectarFlywheel {
 
         double wheelRps = vWheel / (Math.PI * WHEEL_DIAMETER_METERS);
         target = wheelRps * TICKS_PER_REV;
+
     }
 
     public void Spin() {
@@ -80,14 +82,18 @@ public class NectarFlywheel {
         flywheel.setPower(output);
     }
 
-    public void SpinBlue(double robotX, double robotY) {
-        adjustTargetSpeedBlue(robotX, robotY);
-        Spin();
+    public void SpinBlue(double robotX, double robotY, boolean magEmpty) {
+        if (!magEmpty) {
+            adjustTargetSpeedBlue(robotX, robotY);
+            Spin();
+        }
     }
 
-    public void SpinRed(double robotX, double robotY) {
-        adjustTargetSpeedRed(robotX, robotY);
-        Spin();
+    public void SpinRed(double robotX, double robotY, boolean magEmpty) {
+        if (!magEmpty) {
+            adjustTargetSpeedRed(robotX, robotY);
+            Spin();
+        }
     }
 
     public void StopSpin() {
@@ -108,12 +114,12 @@ public class NectarFlywheel {
         return instant(this::Spin);
     }
 
-    public Command spinBlue(double robotX, double robotY) {
-        return instant(() -> SpinBlue(robotX, robotY));
+    public Command spinBlue(double robotX, double robotY, boolean magEmpty) {
+        return instant(() -> SpinBlue(robotX, robotY, magEmpty));
     }
 
-    public Command spinRed(double robotX, double robotY) {
-        return instant(() -> SpinRed(robotX, robotY));
+    public Command spinRed(double robotX, double robotY, boolean magEmpty) {
+        return instant(() -> SpinRed(robotX, robotY, magEmpty));
     }
 
     public Command stopSpin() {

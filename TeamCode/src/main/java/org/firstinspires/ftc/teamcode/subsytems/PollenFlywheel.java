@@ -80,14 +80,18 @@ public class PollenFlywheel {
         flywheel.setPower(output);
     }
 
-    public void SpinBlue(double robotX, double robotY) {
-        adjustTargetSpeedBlue(robotX, robotY);
-        Spin();
+    public void SpinBlue(double robotX, double robotY, boolean magEmpty) {
+        if (!magEmpty) {
+            adjustTargetSpeedBlue(robotX, robotY);
+            Spin();
+        }
     }
 
-    public void SpinRed(double robotX, double robotY) {
-        adjustTargetSpeedRed(robotX, robotY);
-        Spin();
+    public void SpinRed(double robotX, double robotY, boolean magEmpty) {
+        if (!magEmpty) {
+            adjustTargetSpeedRed(robotX, robotY);
+            Spin();
+        }
     }
 
     public void StopSpin() {
@@ -108,12 +112,12 @@ public class PollenFlywheel {
         return instant(this::Spin);
     }
 
-    public Command spinBlue(double robotX, double robotY) {
-        return instant(() -> SpinBlue(robotX, robotY));
+    public Command spinBlue(double robotX, double robotY, boolean magEmpty) {
+        return instant(() -> SpinBlue(robotX, robotY, magEmpty));
     }
 
-    public Command spinRed(double robotX, double robotY) {
-        return instant(() -> SpinRed(robotX, robotY));
+    public Command spinRed(double robotX, double robotY, boolean magEmpty) {
+        return instant(() -> SpinRed(robotX, robotY, magEmpty));
     }
 
     public Command stopSpin() {
