@@ -24,10 +24,6 @@ public class Test2Auto extends OpMode {
     private final Pose cp1 = p.of(15, 45, 0);
     private final Pose cp2 = p.of(20.75, 6.75, 0);
     private final Pose cp3 = p.of(45, 1, 45);
-    private final Pose linear1 = p.of(40.75, 49.75, 45);
-    private final Pose cp4 = p.of(7.75, 53.75, 45);
-    private final Pose cp5 = p.of(42.75, 69.75, 0);
-    private final Pose cp6 = p.of(13.75, 70.75, 90);
     private Path curvePark() {
         return curve(startPose, cp1, cp2, cp3, endPose).linear(startPose, endPose);
     }
