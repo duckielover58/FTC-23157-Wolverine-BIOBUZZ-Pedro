@@ -19,7 +19,6 @@ final class BottomShooter {
     private final PollenTurret turret;
     private final Servo hood;
     private final Transfer transfer;
-    private double target;
 
     BottomShooter(HardwareMap hardwareMap) {
         flywheel = new PollenFlywheel(hardwareMap);
@@ -39,7 +38,7 @@ final class BottomShooter {
                 instant(() -> {
                     turret.targetPosition(angle);
                     hood.setPosition(HOOD_INITIAL_OFFSET);
-                    target = ticksPerSecond;
+                    flywheel.setTarget(ticksPerSecond);
                 }),
                 waitMs(1500),
                 transfer.spin(),
@@ -49,15 +48,10 @@ final class BottomShooter {
     }
 
     void update() {
-        if (target == 0) return;
-
-        double error = target - flywheel.flywheel.getVelocity();
-        double power = target / 2800.0 + 0.0008 * error;
-        flywheel.flywheel.setPower(Math.max(0, Math.min(1, power)));
+        flywheel.update();
     }
 
     void stop() {
-        target = 0;
         transfer.StopTransfer();
         flywheel.StopSpin();
     }

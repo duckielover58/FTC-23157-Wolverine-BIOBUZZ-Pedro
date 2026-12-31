@@ -48,10 +48,6 @@ public class TopBluePark extends OpMode {
     private static final double SPEED_SHOT_1 = 1303;
     private static final double TURRET_SHOT_2 = 187.5;
     private static final double SPEED_SHOT_2 = 1272;
-    private static final double FLYWHEEL_KF = 1.0 / 2800; // 1 / top speed of the flywheel motor
-    private static final double FLYWHEEL_KP = 0.0008;
-
-    private double flywheelTarget = 0;
 
     // Poses (x, y, heading)
     private final PoseFactory p = PoseFactory.degrees();
@@ -86,13 +82,13 @@ public class TopBluePark extends OpMode {
                 instant(() -> {
                     pollenTurret.targetPosition(turretAngle);
                     pollenHood.setPosition(HOOD_INITIAL_OFFSET);
-                    flywheelTarget = speed;
+                    pollenFlywheel.setTarget(speed);
                 }),
                 waitMs(SPIN_UP),
                 transfer.spin(),
                 waitMs(FEED),
                 transfer.stopTransfer(),
-                instant(() -> flywheelTarget = 0)
+                pollenFlywheel.stopSpin()
         );
     }
 
@@ -125,16 +121,6 @@ public class TopBluePark extends OpMode {
         );
     }
 
-    // Keeps the flywheel at its target speed, runs every loop
-    private void updateFlywheel() {
-        double velocity = pollenFlywheel.flywheel.getVelocity();
-        double power = 0;
-        if (flywheelTarget > 0) {
-            power = FLYWHEEL_KF * flywheelTarget + FLYWHEEL_KP * (flywheelTarget - velocity);
-        }
-        pollenFlywheel.flywheel.setPower(Math.max(0, Math.min(1, power)));
-    }
-
     @Override
     public void init() {
         Scheduler.reset();
@@ -159,13 +145,21 @@ public class TopBluePark extends OpMode {
     public void loop() {
         follower.update();
         Scheduler.execute();
-        updateFlywheel();
+        pollenFlywheel.update();
 
         telemetry.addData("X", follower.pose().x());
         telemetry.addData("Y", follower.pose().y());
         telemetry.addData("Heading", Math.toDegrees(follower.pose().heading()));
-        telemetry.addData("Flywheel Target", flywheelTarget);
+        telemetry.addData("Flywheel Target", pollenFlywheel.getTarget());
         telemetry.addData("Flywheel Speed", pollenFlywheel.flywheel.getVelocity());
         telemetry.update();
+    }
+
+    @Override
+    public void stop() {
+        Scheduler.reset();
+        pollenFlywheel.StopSpin();
+        transfer.StopTransfer();
+        intake.stop();
     }
 }

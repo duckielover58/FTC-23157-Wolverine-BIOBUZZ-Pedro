@@ -11,7 +11,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 public class PollenFlywheel {
 
     public final DcMotorEx flywheel;
-    double target = FLYWHEEL_DEFAULT_TARGET;
+    private double target = FLYWHEEL_DEFAULT_TARGET;
+    private boolean enabled;
 
     private boolean otherBlueHive;
     private boolean otherRedHive;
@@ -57,7 +58,27 @@ public class PollenFlywheel {
         target = wheelRps * TICKS_PER_REV;
     }
 
+    public void setTarget(double ticksPerSecond) {
+        if (ticksPerSecond > 0 && Double.isFinite(ticksPerSecond)) {
+            target = ticksPerSecond;
+            enabled = true;
+        } else {
+            StopSpin();
+        }
+    }
+
+    public double getTarget() {
+        return enabled ? target : 0;
+    }
+
     public void Spin() {
+        setTarget(target);
+    }
+
+    // Call once per OpMode loop after Scheduler.execute(), including during Ivy waits.
+    public void update() {
+        if (!enabled) return;
+
         double currentVelocity = flywheel.getVelocity();
         double error = target - currentVelocity;
 
@@ -89,6 +110,7 @@ public class PollenFlywheel {
     }
 
     public void StopSpin() {
+        enabled = false;
         flywheel.setPower(0);
     }
 
@@ -98,6 +120,10 @@ public class PollenFlywheel {
 
     public void SwitchRed() {
         otherRedHive = !otherRedHive;
+    }
+
+    public Command spin(double ticksPerSecond) {
+        return instant(() -> setTarget(ticksPerSecond));
     }
 
     public Command spin() {

@@ -113,10 +113,11 @@ public class testHiveUpRed extends OpMode{
                 stopShooting();
             } else {
                 Pose pose = follower.pose();
-                pollenFlywheel.adjustTargetSpeedRed(pose.x(), pose.y());
-                pollenFlywheel.Spin();
+                pollenFlywheel.SpinRed(pose.x(), pose.y(), false);
             }
         }
+
+        pollenFlywheel.update();
 
         telemetry.addData("X", follower.pose().x());
         telemetry.addData("Y", follower.pose().y());
