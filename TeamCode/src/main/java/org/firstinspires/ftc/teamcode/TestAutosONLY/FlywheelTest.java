@@ -9,6 +9,7 @@ public class FlywheelTest extends OpMode {
 
     private DcMotorEx flywheel;
     private double testPower = 0.8;
+    private boolean lastUp, lastDown;
 
     @Override
     public void init() {
@@ -26,24 +27,22 @@ public class FlywheelTest extends OpMode {
     @Override
     public void loop() {
         // Adjust power with D-pad
-        if (gamepad1.dpad_up) {
+        if (gamepad1.dpad_up && !lastUp) {
             testPower = Math.min(1.0, testPower + 0.05);
-        } else if (gamepad1.dpad_down) {
+        } else if (gamepad1.dpad_down && !lastDown) {
             testPower = Math.max(-1.0, testPower - 0.05);
         }
 
-        // Control flywheel with gamepad buttons
-        if (gamepad1.a) {
-            flywheel.setPower(testPower);
-        } else if (gamepad1.b) {
-            flywheel.setPower(0.0);
-        }
+        lastUp = gamepad1.dpad_up;
+        lastDown = gamepad1.dpad_down;
+
+        flywheel.setPower(gamepad1.a && !gamepad1.b ? testPower : 0.0);
 
         // Telemetry feedback
         telemetry.addData("Flywheel Power Target", testPower);
         telemetry.addData("Flywheel Actual Power", flywheel.getPower());
         telemetry.addData("Flywheel Velocity", flywheel.getVelocity());
-        telemetry.addData("Controls", "A: Spin, B: Stop, DPad Up/Down: Adjust Speed");
+        telemetry.addData("Controls", "Hold A: Spin, B: Stop, DPad Up/Down: Adjust Speed");
         telemetry.update();
     }
 }

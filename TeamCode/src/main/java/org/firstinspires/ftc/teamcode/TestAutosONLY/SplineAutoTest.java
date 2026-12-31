@@ -41,8 +41,8 @@ public class SplineAutoTest extends OpMode {
     }
 
     private Path circleCCW() {
-        Path circleCCW1 = curve(startPose, cp2, circleCurve1).linear(startPose, circleCurve2);
-        Path circleCCW2 = curve(circleCurve1,cp1,circleCurve2).linear(circleCurve2,circleCurve1);
+        Path circleCCW1 = curve(startPose, cp2, circleCurve1).linear(startPose, circleCurve1);
+        Path circleCCW2 = curve(circleCurve1, cp1, circleCurve2).linear(circleCurve1, circleCurve2);
 
         return Paths.path(circleCCW1,circleCCW2);
     }

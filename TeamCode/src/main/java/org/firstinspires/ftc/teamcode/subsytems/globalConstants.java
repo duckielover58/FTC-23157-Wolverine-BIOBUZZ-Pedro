@@ -16,7 +16,7 @@ public class globalConstants {
 
     // Flywheel constants
     public static final double FLYWHEEL_KP = 0.0008;
-    public static final double FLYWHEEL_KF = 0.006;
+    public static final double FLYWHEEL_KF = 1.0 / 2800; // Same ticks/s at full power as the top autos
     public static final double FLYWHEEL_DEFAULT_TARGET = 740.0;
     public static final double WHEEL_DIAMETER_METERS = 0.072;
     public static final double TICKS_PER_REV = 28.0;

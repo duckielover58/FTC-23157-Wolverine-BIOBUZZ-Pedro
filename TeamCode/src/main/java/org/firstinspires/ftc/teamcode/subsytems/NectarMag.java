@@ -13,10 +13,13 @@ public class NectarMag {
         nectarMag = hardwareMap.get(UltrasonicSensor.class, "Nectar Mag");
     }
 
+    public boolean isLoaded() {
+        double level = nectarMag.getUltrasonicLevel();
+        return level >= 0 && level < 15;
+    }
+
     public boolean Check() {
-        if (nectarMag.getUltrasonicLevel() < 15.0) {
-            return true;
-        } else return false;
+        return isLoaded();
     }
 
     public Command check() {

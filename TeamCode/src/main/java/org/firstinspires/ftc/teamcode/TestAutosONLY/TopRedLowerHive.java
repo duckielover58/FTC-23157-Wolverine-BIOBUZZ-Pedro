@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.TestAutosONLY;
 
 import static com.pedropathing.api.Paths.*;
+import static org.firstinspires.ftc.teamcode.subsytems.globalConstants.HOOD_INITIAL_OFFSET;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
@@ -49,7 +50,6 @@ public class TopRedLowerHive extends OpMode {
     private static final double SPEED_SHOT_2 = 1263;
     private static final double TURRET_SHOT_3 = 263.2;
     private static final double SPEED_SHOT_3 = 1200;
-    private static final double HOOD_POSITION = 0;     // servo position, 0 to 1
     private static final double FLYWHEEL_KF = 1.0 / 2800; // 1 / top speed of the flywheel motor
     private static final double FLYWHEEL_KP = 0.0008;
 
@@ -87,7 +87,7 @@ public class TopRedLowerHive extends OpMode {
         return sequential(
                 instant(() -> {
                     pollenTurret.targetPosition(turretAngle);
-                    pollenHood.setPosition(HOOD_POSITION);
+                    pollenHood.setPosition(HOOD_INITIAL_OFFSET);
                     flywheelTarget = speed;
                 }),
                 waitMs(SPIN_UP),

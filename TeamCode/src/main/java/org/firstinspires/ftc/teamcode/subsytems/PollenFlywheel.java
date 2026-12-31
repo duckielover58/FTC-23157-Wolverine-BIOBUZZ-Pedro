@@ -13,10 +13,8 @@ public class PollenFlywheel {
     public final DcMotorEx flywheel;
     double target = FLYWHEEL_DEFAULT_TARGET;
 
-    double blueX = BLUE_1_X;
-    double blueY = BLUE_1_Y;
-    double redX = RED_1_X;
-    double redY = RED_1_Y;
+    private boolean otherBlueHive;
+    private boolean otherRedHive;
 
     public PollenFlywheel(HardwareMap hardwareMap) {
         flywheel = hardwareMap.get(DcMotorEx.class, "Pollen Flywheel");
@@ -24,13 +22,9 @@ public class PollenFlywheel {
     }
 
     public void adjustTargetSpeedBlue(double robotX, double robotY) {
-        if (robotY > 72.0) {
-            blueX = BLUE_2_X;
-            blueY = BLUE_2_Y;
-        } else {
-            blueX = BLUE_1_X;
-            blueY = BLUE_1_Y;
-        }
+        boolean second = (robotY > 72) != otherBlueHive;
+        double blueX = second ? BLUE_2_X : BLUE_1_X;
+        double blueY = second ? BLUE_2_Y : BLUE_1_Y;
 
         double distInches = Math.hypot(blueX - robotX, blueY - robotY);
         double distMeters = distInches * 0.0254;
@@ -46,13 +40,9 @@ public class PollenFlywheel {
     }
 
     public void adjustTargetSpeedRed(double robotX, double robotY) {
-        if (robotY > 72.0) {
-            redX = RED_2_X;
-            redY = RED_2_Y;
-        } else {
-            redX = RED_1_X;
-            redY = RED_1_Y;
-        }
+        boolean second = (robotY > 72) != otherRedHive;
+        double redX = second ? RED_2_X : RED_1_X;
+        double redY = second ? RED_2_Y : RED_1_Y;
 
         double distInches = Math.hypot(redX - robotX, redY - robotY);
         double distMeters = distInches * 0.0254;
@@ -84,6 +74,8 @@ public class PollenFlywheel {
         if (!magEmpty) {
             adjustTargetSpeedBlue(robotX, robotY);
             Spin();
+        } else {
+            StopSpin();
         }
     }
 
@@ -91,6 +83,8 @@ public class PollenFlywheel {
         if (!magEmpty) {
             adjustTargetSpeedRed(robotX, robotY);
             Spin();
+        } else {
+            StopSpin();
         }
     }
 
@@ -99,13 +93,11 @@ public class PollenFlywheel {
     }
 
     public void SwitchBlue() {
-        blueX = BLUE_2_X;
-        blueY = BLUE_2_Y;
+        otherBlueHive = !otherBlueHive;
     }
 
     public void SwitchRed() {
-        redX = RED_2_X;
-        redY = RED_2_Y;
+        otherRedHive = !otherRedHive;
     }
 
     public Command spin() {

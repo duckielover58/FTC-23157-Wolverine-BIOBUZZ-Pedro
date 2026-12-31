@@ -11,10 +11,8 @@ public class NectarHood {
     private final Servo nectarHood;
     double angle;
 
-    double blueX = BLUE_1_X;
-    double blueY = BLUE_1_Y;
-    double redX = RED_1_X;
-    double redY = RED_1_Y;
+    private boolean otherBlueHive;
+    private boolean otherRedHive;
 
     double verticalVel; // m/s
     double horizontalVel;
@@ -24,13 +22,9 @@ public class NectarHood {
     }
 
     public void AdjustHoodBlue(double robotX, double robotY, double flywheelSpeed) {
-        if (robotY > 72.0) {
-            blueX = BLUE_2_X;
-            blueY = BLUE_2_Y;
-        } else {
-            blueX = BLUE_1_X;
-            blueY = BLUE_1_Y;
-        }
+        boolean second = (robotY > 72) != otherBlueHive;
+        double blueX = second ? BLUE_2_X : BLUE_1_X;
+        double blueY = second ? BLUE_2_Y : BLUE_1_Y;
 
         double distInches = Math.hypot(blueX - robotX, blueY - robotY);
         double distMeters = distInches * 0.0254;
@@ -40,17 +34,13 @@ public class NectarHood {
 
         angle = Math.toDegrees(Math.atan2(verticalVel, horizontalVel));
 
-        nectarHood.setPosition(angle * HOOD_TICKS_PER_DEGREE - HOOD_INITIAL_OFFSET);
+        nectarHood.setPosition(HOOD_INITIAL_OFFSET + angle * HOOD_TICKS_PER_DEGREE);
     }
 
     public void AdjustHoodRed(double robotX, double robotY, double flywheelSpeed) {
-        if (robotY > 72.0) {
-            redX = RED_2_X;
-            redY = RED_2_Y;
-        } else {
-            redX = RED_1_X;
-            redY = RED_1_Y;
-        }
+        boolean second = (robotY > 72) != otherRedHive;
+        double redX = second ? RED_2_X : RED_1_X;
+        double redY = second ? RED_2_Y : RED_1_Y;
 
         double distInches = Math.hypot(redX - robotX, redY - robotY);
         double distMeters = distInches * 0.0254;
@@ -60,7 +50,7 @@ public class NectarHood {
 
         angle = Math.toDegrees(Math.atan2(verticalVel, horizontalVel));
 
-        nectarHood.setPosition(angle * HOOD_TICKS_PER_DEGREE - HOOD_INITIAL_OFFSET);
+        nectarHood.setPosition(HOOD_INITIAL_OFFSET + angle * HOOD_TICKS_PER_DEGREE);
     }
 
     public void AdjustHood(double robotX, double robotY, double flywheelSpeed) {
@@ -68,13 +58,11 @@ public class NectarHood {
     }
 
     public void SwitchBlue() {
-        blueX = BLUE_2_X;
-        blueY = BLUE_2_Y;
+        otherBlueHive = !otherBlueHive;
     }
 
     public void SwitchRed() {
-        redX = RED_2_X;
-        redY = RED_2_Y;
+        otherRedHive = !otherRedHive;
     }
 
     public Command adjustHoodBlue(double robotX, double robotY, double flywheelSpeed) {

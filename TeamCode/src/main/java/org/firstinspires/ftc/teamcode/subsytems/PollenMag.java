@@ -11,10 +11,13 @@ public class PollenMag {
         pollenMag = hardwareMap.get(UltrasonicSensor.class, "Pollen Mag");
     }
 
+    public boolean isLoaded() {
+        double level = pollenMag.getUltrasonicLevel();
+        return level >= 0 && level < 15;
+    }
+
     public boolean Check() {
-        if (pollenMag.getUltrasonicLevel() < 15.0) {
-            return true;
-        } else return false;
+        return isLoaded();
     }
 
     public Command check() {

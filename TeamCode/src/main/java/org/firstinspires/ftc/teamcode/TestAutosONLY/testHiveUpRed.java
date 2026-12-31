@@ -18,7 +18,7 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
-import static com.pedropathing.ivy.groups.Groups.parallel;
+import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.pedropathing.ivy.Command;
@@ -32,6 +32,7 @@ public class testHiveUpRed extends OpMode{
     private NectarHood nectarHood;
     private Transfer transfer;
     private NectarMag nectarMag;
+    private boolean shooting;
 
     //Poses
     private final PoseFactory p = PoseFactory.degrees();
@@ -46,27 +47,34 @@ public class testHiveUpRed extends OpMode{
     private Path flowerToPark() { return line(end1, park).linear(end1, park); }
 
     private Command shootingSequence() {
-        return parallel(
-                nectarHood.adjustHoodRed(follower.pose().x(), follower.pose().y(), follower.pose().heading()),
-                nectarFlywheel.spinRed(follower.pose().x(), follower.pose().y(), nectarMag.Check()),
-                transfer.spin()
+        return sequential(
+                instant(() -> {
+                    Pose pose = follower.pose();
+                    nectarHood.AdjustHoodRed(pose.x(), pose.y(), nectarFlywheel.flywheel.getVelocity());
+                    shooting = nectarMag.isLoaded();
+                }),
+                waitMs(1500),
+                instant(() -> {
+                    if (shooting) transfer.Spin();
+                }),
+                waitMs(1000),
+                instant(this::stopShooting)
         );
     }
 
-    private Command shootingSequenceEnd() {
-        return parallel(
-                nectarFlywheel.stopSpin(),
-                transfer.stopTransfer()
-        );
+    private void stopShooting() {
+        shooting = false;
+        transfer.StopTransfer();
+        nectarFlywheel.StopSpin();
     }
+
     private Command autoRoutine() {
         return sequential(
                 shootingSequence(),
-                waitMs(1000),
-                shootingSequenceEnd(),
                 follow(follower, startToFlower()),
                 intake.intakeBall(),
                 waitMs(1000),
+                intake.intakeBallStop(),
                 follow(follower, flowerToPark())
         );
     }
@@ -96,6 +104,16 @@ public class testHiveUpRed extends OpMode{
         follower.update();
         Scheduler.execute();
 
+        if (shooting) {
+            if (!nectarMag.isLoaded()) {
+                stopShooting();
+            } else {
+                Pose pose = follower.pose();
+                nectarFlywheel.adjustTargetSpeedRed(pose.x(), pose.y());
+                nectarFlywheel.Spin();
+            }
+        }
+
         telemetry.addData("X", follower.pose().x());
         telemetry.addData("Y", follower.pose().y());
         telemetry.addData("Heading", Math.toDegrees(follower.pose().heading()));
@@ -103,4 +121,10 @@ public class testHiveUpRed extends OpMode{
         telemetry.update();
     }
 
+    @Override
+    public void stop() {
+        Scheduler.reset();
+        stopShooting();
+        intake.stop();
+    }
 }
