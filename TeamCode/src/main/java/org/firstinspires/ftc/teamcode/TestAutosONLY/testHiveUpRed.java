@@ -9,6 +9,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsytems.PollenFlywheel;
 import org.firstinspires.ftc.teamcode.subsytems.PollenHood;
 import org.firstinspires.ftc.teamcode.subsytems.PollenMag;
+import org.firstinspires.ftc.teamcode.subsytems.PollenTurret;
 import org.firstinspires.ftc.teamcode.subsytems.Transfer;
 
 import com.pedropathing.api.PoseFactory;
@@ -30,6 +31,7 @@ public class testHiveUpRed extends OpMode{
     private Intake intake;
     private PollenFlywheel pollenFlywheel;
     private PollenHood pollenHood;
+    private PollenTurret pollenTurret;
     private Transfer transfer;
     private PollenMag pollenMag;
     private boolean shooting;
@@ -50,6 +52,7 @@ public class testHiveUpRed extends OpMode{
         return sequential(
                 instant(() -> {
                     Pose pose = follower.pose();
+                    pollenTurret.TrackRed(pose.x(), pose.y(), pose.heading());
                     pollenHood.AdjustHoodRed(pose.x(), pose.y(), pollenFlywheel.flywheel.getVelocity());
                     shooting = pollenMag.isLoaded();
                 }),
@@ -87,6 +90,7 @@ public class testHiveUpRed extends OpMode{
         intake = new Intake(hardwareMap);
         pollenFlywheel = new PollenFlywheel(hardwareMap);
         pollenHood = new PollenHood(hardwareMap);
+        pollenTurret = new PollenTurret(hardwareMap);
         transfer = new Transfer(hardwareMap);
         pollenMag = new PollenMag(hardwareMap);
 
