@@ -6,9 +6,9 @@ import com.pedropathing.follower.Follower;
 
 import org.firstinspires.ftc.teamcode.Auto.Intake;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.subsytems.NectarFlywheel;
-import org.firstinspires.ftc.teamcode.subsytems.NectarHood;
-import org.firstinspires.ftc.teamcode.subsytems.NectarMag;
+import org.firstinspires.ftc.teamcode.subsytems.PollenFlywheel;
+import org.firstinspires.ftc.teamcode.subsytems.PollenHood;
+import org.firstinspires.ftc.teamcode.subsytems.PollenMag;
 import org.firstinspires.ftc.teamcode.subsytems.Transfer;
 
 import com.pedropathing.api.PoseFactory;
@@ -28,10 +28,10 @@ public class testHiveUpRed extends OpMode{
 
     private Follower follower;
     private Intake intake;
-    private NectarFlywheel nectarFlywheel;
-    private NectarHood nectarHood;
+    private PollenFlywheel pollenFlywheel;
+    private PollenHood pollenHood;
     private Transfer transfer;
-    private NectarMag nectarMag;
+    private PollenMag pollenMag;
     private boolean shooting;
 
     //Poses
@@ -50,8 +50,8 @@ public class testHiveUpRed extends OpMode{
         return sequential(
                 instant(() -> {
                     Pose pose = follower.pose();
-                    nectarHood.AdjustHoodRed(pose.x(), pose.y(), nectarFlywheel.flywheel.getVelocity());
-                    shooting = nectarMag.isLoaded();
+                    pollenHood.AdjustHoodRed(pose.x(), pose.y(), pollenFlywheel.flywheel.getVelocity());
+                    shooting = pollenMag.isLoaded();
                 }),
                 waitMs(1500),
                 instant(() -> {
@@ -65,7 +65,7 @@ public class testHiveUpRed extends OpMode{
     private void stopShooting() {
         shooting = false;
         transfer.StopTransfer();
-        nectarFlywheel.StopSpin();
+        pollenFlywheel.StopSpin();
     }
 
     private Command autoRoutine() {
@@ -85,10 +85,10 @@ public class testHiveUpRed extends OpMode{
         follower = Constants.create(hardwareMap);
         
         intake = new Intake(hardwareMap);
-        nectarFlywheel = new NectarFlywheel(hardwareMap);
-        nectarHood = new NectarHood(hardwareMap);
+        pollenFlywheel = new PollenFlywheel(hardwareMap);
+        pollenHood = new PollenHood(hardwareMap);
         transfer = new Transfer(hardwareMap);
-        nectarMag = new NectarMag(hardwareMap);
+        pollenMag = new PollenMag(hardwareMap);
 
         follower.setPose(startPose);
         follower.update();
@@ -105,12 +105,12 @@ public class testHiveUpRed extends OpMode{
         Scheduler.execute();
 
         if (shooting) {
-            if (!nectarMag.isLoaded()) {
+            if (!pollenMag.isLoaded()) {
                 stopShooting();
             } else {
                 Pose pose = follower.pose();
-                nectarFlywheel.adjustTargetSpeedRed(pose.x(), pose.y());
-                nectarFlywheel.Spin();
+                pollenFlywheel.adjustTargetSpeedRed(pose.x(), pose.y());
+                pollenFlywheel.Spin();
             }
         }
 
